@@ -1,9 +1,9 @@
 "use strict";
 // Cache application code only. Workbook data never enters browser storage.
 const CACHE_PREFIX = `milk-billing-${self.registration.scope}-`;
-const CACHE = `${CACHE_PREFIX}v11`;
+const CACHE = `${CACHE_PREFIX}v12`;
 const LIBRARY = "https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js";
-const ASSETS = ["./", "./index.html", "./style.css?v=11", "./script.js?v=11", "./manifest.json", "./icon-192.png", "./icon-512.png", LIBRARY];
+const ASSETS = ["./", "./index.html", "./style.css?v=12", "./script.js?v=12", "./manifest.json", "./icon-192.png", "./icon-512.png", LIBRARY];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS.map(url => new Request(new URL(url, self.location.href), { mode: "cors", cache: "reload" })))).then(() => self.skipWaiting()));
 });

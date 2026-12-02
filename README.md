@@ -25,6 +25,7 @@ Offline use works after successful initial caching, without installing the app. 
 2. Edit prices, add brands or delete a brand after confirmation. Download after price-table changes to persist them. Deleting a brand does not change historical bills.
 3. Paste the order, one brand and quantity per line. Tap **Calculate Bill**. Correct all red error messages before proceeding.
    Use **View Excel Sheet** to inspect the current bills and brand prices. The view includes edits that still need downloading; swipe sideways for more columns and use the row buttons for long sheets.
+   In the sheet view, use **Edit bill** to load a saved entry into the order box, recalculate it and download the replacement. **Delete bill** removes one saved two-row entry after confirmation and downloads the revised workbook. Edits use current brand prices; always replace your old downloaded file with the new one.
 4. Review the amounts and tap **Save Bill & Download Excel**. The date uses your device's local calendar date at save time.
 5. If today's bill exists, choose **Replace**, **Add anyway** or **Cancel**. Replace updates the most recent block for today; earlier blocks remain intact.
 6. **Download the updated Excel file and replace the old one.** Every export requests the filename `Milk Billing - tested.xlsx`. Browsers may add `(1)` or offer a file preview: use Save to Files/Downloads and replace or rename the file yourself. Use **Download Updated Excel** to retry a cancelled download without saving a duplicate bill.

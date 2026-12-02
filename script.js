@@ -148,6 +148,7 @@ function startApp() {
   let calculated = null;
   let importing = false;
   let sheetPage = 0;
+  let editingRow = null;
   const message = (text, error = false) => { $("message").textContent = text; $("message").classList.toggle("error", error); };
   const requireFile = () => {
     if (importing) { message("Please wait for the Excel file to finish opening.", true); return false; }
@@ -192,6 +193,20 @@ function startApp() {
         const number = document.createElement("th");
         number.scope = "row";
         number.textContent = row + 1;
+        if (row % 2 === 0 && row < rows.length) {
+          const actions = document.createElement("div");
+          actions.className = "sheet-actions";
+          for (const [label, action] of [["Edit bill", () => editBill(row)], ["Delete bill", () => deleteBill(row)]]) {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "secondary";
+            button.textContent = label;
+            button.setAttribute("aria-label", `${label} for ${rows[row + 1][0]}, Excel rows ${row + 1}–${row + 2}`);
+            button.addEventListener("click", action);
+            actions.append(button);
+          }
+          number.append(actions);
+        }
         line.append(number);
         for (let column = 0; column <= range.e.c; column++) {
           const cell = document.createElement("td");
@@ -205,6 +220,42 @@ function startApp() {
       $("sheet-prev").disabled = sheetPage === 0;
       $("sheet-next").disabled = end > range.e.r;
     } catch (error) { message(`Could not show the sheet: ${error.message}`, true); }
+  }
+  function clearEdit() {
+    editingRow = null;
+    $("editing-status").hidden = true;
+    $("cancel-edit").hidden = true;
+    $("save-bill").textContent = "Save Bill & Download Excel";
+    $("today").textContent = today();
+  }
+  function editBill(index) {
+    if (!requireFile()) return;
+    if ($("order").value.trim() && !confirm("Replace the current order with this saved bill?")) return;
+    editingRow = index;
+    $("order").value = rows[index].slice(1, -2).map((name, column) => `${name} ${rows[index + 1][column + 1]}`).join("\n");
+    invalidate();
+    const date = rows[index + 1][0];
+    $("today").textContent = date;
+    $("editing-status").textContent = `Editing the saved bill for ${date}. Amounts will use current brand prices.`;
+    $("editing-status").hidden = false;
+    $("cancel-edit").hidden = false;
+    $("save-bill").textContent = "Update Bill & Download Excel";
+    $("order").scrollIntoView({ block: "center", behavior: "smooth" });
+  }
+  function deleteBill(index) {
+    if (!requireFile()) return;
+    const date = rows[index + 1][0];
+    if (!confirm(`Delete the saved bill for ${date} in Excel rows ${index + 1}–${index + 2}?`)) return;
+    const nextRows = rows.map(row => [...row]);
+    nextRows.splice(index, 2);
+    try {
+      const next = makeWorkbook(workbook, brands, nextRows);
+      download(next);
+      workbook = next; rows = nextRows;
+      if (editingRow !== null) { clearEdit(); $("order").value = ""; invalidate(); }
+      renderSheet();
+      message(`Bill for ${date} deleted; download requested. Replace the old Excel file with the updated copy.`);
+    } catch (error) { message(`Could not delete bill: ${error.message}. No bill was removed; please retry.`, true); }
   }
   function renderBrands() {
     $("brand-rows").replaceChildren();
@@ -256,6 +307,7 @@ function startApp() {
     $("download").disabled = false;
     $("view-sheet").disabled = false;
     $("order").value = "";
+    clearEdit();
     invalidate(); renderBrands();
     sheetPage = 0;
     renderSheet();
@@ -316,7 +368,7 @@ function startApp() {
     });
     $("total-liters").textContent = liters(bill.totalLiters);
     $("total-amount").textContent = money(bill.totalCents / 100);
-    $("today").textContent = today();
+    $("today").textContent = editingRow === null ? today() : rows[editingRow + 1][0];
     $("result").hidden = false;
     $("result").scrollIntoView({ block: "start", behavior: "smooth" });
   });
@@ -344,15 +396,17 @@ function startApp() {
   });
   $("sheet-prev").addEventListener("click", () => { sheetPage--; renderSheet(); });
   $("sheet-next").addEventListener("click", () => { sheetPage++; renderSheet(); });
+  $("cancel-edit").addEventListener("click", () => { clearEdit(); $("order").value = ""; invalidate(); });
   function saveBill(replace = false) {
     $("duplicate-dialog").close();
     if (!requireFile() || !calculated) return;
-    const date = today();
+    const date = editingRow === null ? today() : rows[editingRow + 1][0];
     const nextRows = rows.map(row => [...row]);
     let previous = -1;
     for (let i = 1; i < nextRows.length; i += 2) if (nextRows[i][0] === date) previous = i - 1;
     const block = billRows(calculated, date);
-    if (replace && previous >= 0) nextRows.splice(previous, 2, ...block);
+    if (editingRow !== null) nextRows.splice(editingRow, 2, ...block);
+    else if (replace && previous >= 0) nextRows.splice(previous, 2, ...block);
     else nextRows.push(...block);
     try {
       const next = makeWorkbook(workbook, brands, nextRows);
@@ -360,13 +414,16 @@ function startApp() {
       workbook = next; rows = nextRows;
       renderSheet();
       $("order").value = "";
+      const edited = editingRow !== null;
+      clearEdit();
       invalidate();
-      message(`Bill ${replace && previous >= 0 ? "replaced" : "saved"} for ${date}; download requested. Download the updated Excel file and replace the old one. If cancelled, use Download Updated Excel to retry.`);
+      message(`Bill ${edited || replace && previous >= 0 ? "updated" : "saved"} for ${date}; download requested. Download the updated Excel file and replace the old one. If cancelled, use Download Updated Excel to retry.`);
       $("message").scrollIntoView({ block: "center", behavior: "smooth" });
     } catch (error) { message(`Could not save the bill: ${error.message}. The order is still here; please retry.`, true); }
   }
   $("save-bill").addEventListener("click", () => {
     if (!requireFile() || !calculated) return;
+    if (editingRow !== null) { saveBill(true); return; }
     if (rows.some((row, index) => index % 2 === 1 && row[0] === today())) $("duplicate-dialog").showModal();
     else saveBill();
   });

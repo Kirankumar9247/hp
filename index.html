@@ -9,10 +9,10 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icon-192.png">
   <link rel="apple-touch-icon" href="icon-192.png">
-  <link rel="stylesheet" href="style.css?v=11">
+  <link rel="stylesheet" href="style.css?v=12">
   <title>Milk Billing</title>
   <script defer crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
-  <script defer src="script.js?v=11"></script>
+  <script defer src="script.js?v=12"></script>
 </head>
 <body>
   <main>
@@ -63,8 +63,10 @@
       <label for="order">One brand and quantity per line</label>
       <textarea id="order" rows="7" spellcheck="false" autocapitalize="off" aria-describedby="order-help errors"></textarea>
       <p id="order-help" class="small">The last number is the quantity in liters. Repeated brands are added together.</p>
+      <p id="editing-status" class="small" hidden></p>
       <div id="errors" role="alert" hidden></div>
       <button id="calculate" type="button">Calculate Bill</button>
+      <button id="cancel-edit" class="secondary" type="button" hidden>Cancel Edit</button>
     </section>
 
     <section id="result" aria-labelledby="result-heading" hidden>

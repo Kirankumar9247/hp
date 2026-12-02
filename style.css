@@ -37,6 +37,9 @@ table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nu
 .sheet-table { width: max-content; min-width: 100%; white-space: nowrap; }
 .sheet-table th, .sheet-table td { min-width: 84px; }
 .sheet-table th:first-child { min-width: 52px; position: sticky; left: 0; background: #edf6ee; }
+.sheet-actions { display: grid; gap: 6px; min-width: 100px; margin-top: 6px; }
+.sheet-actions button { min-height: 48px; padding: 8px; }
+#cancel-edit { margin-top: 10px; }
 th { text-align: left; color: var(--muted); font-weight: 600; background: #f5f8f5; }
 th, td { padding: 12px 8px; border-bottom: 1px solid var(--line); font-size: 1rem; }
 td:first-child { overflow-wrap: anywhere; }
