@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#12634e">
+  <meta name="description" content="Simple daily milk billing, saved in your Excel file.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="style.css?v=11">
+  <title>Milk Billing</title>
+  <script defer crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
+  <script defer src="script.js?v=11"></script>
+</head>
+<body>
+  <main>
+    <header class="page-header">
+      <div class="brand-mark" aria-hidden="true">M<span>•</span></div>
+      <div><p class="eyebrow">YOUR DAILY MILK LEDGER</p><h1>Milk Billing</h1></div>
+    </header>
+    <p class="intro">Paste the order. Check the bill. Keep it in Excel.</p>
+    <p id="offline-status" class="small" role="status">Preparing offline access…</p>
+
+    <section aria-labelledby="file-heading">
+      <div class="section-heading"><h2 id="file-heading">Your Excel file</h2><span class="tag">Stored on your device</span></div>
+      <p>This app uses Milk Billing - tested.xlsx. Open your latest downloaded copy to continue earlier dates.</p>
+      <label class="button secondary file-button">Open Latest Excel File<input id="file-input" type="file" accept=".xlsx" aria-label="Open Latest Excel File"></label>
+      <div class="file-info"><span class="file-symbol" aria-hidden="true">X</span><div><strong id="file-name">Milk Billing - tested.xlsx</strong><p id="file-state" class="small">Loading the supplied workbook…</p></div></div>
+      <button id="view-sheet" class="secondary" type="button" aria-controls="sheet-view" aria-expanded="false" disabled>View Excel Sheet</button>
+      <button id="download" type="button" disabled>Download Updated Excel</button>
+      <p class="small">Download the updated Excel file and replace the old one.</p>
+      <p id="message" role="status" aria-live="polite"></p>
+    </section>
+
+    <section id="sheet-view" aria-labelledby="sheet-heading" hidden>
+      <div class="section-heading"><h2 id="sheet-heading">Milk Billing sheet</h2><span class="tag">Current view</span></div>
+      <p>Shows the bills and prices currently in the app, including changes waiting to be downloaded.</p>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Excel sheet contents">
+        <table class="sheet-table"><thead id="sheet-columns"></thead><tbody id="sheet-rows"></tbody></table>
+      </div>
+      <p id="sheet-position" class="small" role="status"></p>
+      <div class="button-row"><button id="sheet-prev" class="secondary" type="button">Previous rows</button><button id="sheet-next" class="secondary" type="button">Next rows</button></div>
+    </section>
+
+    <section aria-labelledby="brands-heading">
+      <div class="section-heading"><h2 id="brands-heading">Brand prices</h2><span class="tag">Rs / liter</span></div>
+      <p>Edit a rate below. Changes apply to your next bill.</p>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Editable brand prices">
+        <table class="brand-table"><thead><tr><th>Brand Name</th><th>Price per Liter (Rs)</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody id="brand-rows"></tbody></table>
+      </div>
+      <form id="add-brand" class="add-brand">
+        <h3>Add Brand</h3>
+        <label>Brand name<input id="brand-name" autocomplete="off" maxlength="80" required placeholder="e.g. Full cream"></label>
+        <label>Price per liter (Rs)<input id="brand-price" type="text" inputmode="decimal" required placeholder="68.00"></label>
+        <button class="secondary" type="submit">Add Brand</button>
+      </form>
+    </section>
+
+    <section aria-labelledby="order-heading">
+      <div class="section-heading"><h2 id="order-heading">Today's order</h2><time id="today" class="tag"></time></div>
+      <label for="order">One brand and quantity per line</label>
+      <textarea id="order" rows="7" spellcheck="false" autocapitalize="off" aria-describedby="order-help errors"></textarea>
+      <p id="order-help" class="small">The last number is the quantity in liters. Repeated brands are added together.</p>
+      <div id="errors" role="alert" hidden></div>
+      <button id="calculate" type="button">Calculate Bill</button>
+    </section>
+
+    <section id="result" aria-labelledby="result-heading" hidden>
+      <div class="section-heading"><h2 id="result-heading">Bill summary</h2><span class="tag">Ready to check</span></div>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Calculated bill">
+        <table><thead><tr><th>Brand</th><th>Liters</th><th>Rate</th><th>Amount</th></tr></thead><tbody id="result-rows"></tbody></table>
+      </div>
+      <div class="totals"><div><span>Total Liters</span><strong id="total-liters"></strong></div><div><span>Grand Total</span><strong id="total-amount"></strong></div></div>
+      <button id="save-bill" type="button">Save Bill &amp; Download Excel</button>
+      <p class="small">Adds today's bill to the workbook without changing earlier days.</p>
+    </section>
+    <footer>Made for the daily round. Your workbook stays with you.</footer>
+  </main>
+  <dialog id="duplicate-dialog" aria-labelledby="duplicate-heading">
+    <h2 id="duplicate-heading">Today's entry already exists. Replace it or add anyway?</h2>
+    <p>If today has several entries, Replace changes only the most recent one.</p>
+    <div class="dialog-buttons"><button id="replace-bill" type="button">Replace</button><button id="append-bill" class="secondary" type="button">Add anyway</button><button id="cancel-save" class="secondary" type="button">Cancel</button></div>
+  </dialog>
+  <noscript>This app needs JavaScript enabled to calculate bills and open Excel files.</noscript>
+</body>
+</html>
